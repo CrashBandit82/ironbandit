@@ -144,15 +144,29 @@ void main() {
     expect(w.volumeChangePct, 140);
   });
 
-  test('stagnation needs 3 sessions without any progress', () async {
+  test('stagnation needs 3 recent sessions without any progress', () async {
     final bench = await ex('Bench');
     final squat = await ex('Squat');
+    final row = await ex('Row');
     for (final (i, d) in [1, 8, 15].indexed) {
       await logSets(bench, DateTime(2026, 10, d), [(8, 80)]);
       await logSets(squat, DateTime(2026, 10, d), [(8 + i, 100)]); // more reps = progress
+      await logSets(row, DateTime(2026, 8, d), [(10, 50)]); // not trained for months
     }
     final s = await api.stagnating();
-    expect(s.map((e) => (e.exerciseName, e.weeks, e.byWeight, e.value)), [('Bench', 2, true, 80.0)]);
+    // since the first of the sessions (Oct 1) until today (Oct 28)
+    expect(s.map((e) => (e.exerciseName, e.weeks, e.byWeight, e.value)), [('Bench', 4, true, 80.0)]);
+  });
+
+  test('week after the spring clock change compares the same days', () async {
+    now = DateTime(2027, 3, 31, 18); // Wednesday after the change on Sunday, March 28
+    final bench = await ex('Bench');
+    await logSets(bench, DateTime(2027, 3, 21), [(10, 40)]); // Sunday before last week
+    await logSets(bench, DateTime(2027, 3, 22), [(10, 50)]); // Monday of last week
+    await logSets(bench, DateTime(2027, 3, 29), [(10, 60)]);
+    final w = await api.week();
+    expect(w.days.first.date, DateTime(2027, 3, 29));
+    expect((w.sessions, w.volumeKg, w.prevSessions, w.prevVolumeKg), (1, 600.0, 1, 500.0));
   });
 
   test('weight: one value per day, trend over 7 days', () async {

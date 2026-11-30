@@ -1,0 +1,1 @@
+Fixes: if the app stays open past midnight or is reopened the next day, the day view moves on to the new day. "Keep an eye on" only lists exercises trained in the last 6 weeks, and the duration counts up to today. "vs. last week" is now also right in the week after the clock change.

@@ -97,6 +97,13 @@ class Api {
     return DateTime(n.year, n.month, n.day);
   }
 
+  /// Calendar days, not 24-hour durations: those miss the day around a
+  /// clock change (summer time).
+  static DateTime _addDays(DateTime d, int days) => DateTime(d.year, d.month, d.day + days);
+
+  static int _daysBetween(DateTime from, DateTime to) =>
+      DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
   static double _round(double v) => (v * 10).round() / 10;
 
   static double? _dn(Object? v) => (v as num?)?.toDouble();
@@ -569,11 +576,11 @@ class Api {
   /// with any logged
   /// value is one workout.
   Future<WeekStats> week() async {
-    final start = _today.subtract(Duration(days: _today.weekday - 1));
-    final end = start.add(const Duration(days: 6));
-    final prevStart = start.subtract(const Duration(days: 7));
+    final start = _addDays(_today, 1 - _today.weekday);
+    final end = _addDays(start, 6);
+    final prevStart = _addDays(start, -7);
     // same days of last week, so a week in progress is not compared with a full one
-    final prevEnd = prevStart.add(Duration(days: _today.weekday - 1));
+    final prevEnd = _addDays(prevStart, _today.weekday - 1);
     final trained = _trainedDays(start, end);
     return WeekStats(
       days: [
@@ -594,8 +601,13 @@ class Api {
   static const stagnationMinSessions = 3;
   static const stagnationWindow = 4;
 
+  /// Only exercises trained within this many days count; older ones are no
+  /// longer part of the training.
+  static const stagnationRecentDays = 42;
+
   /// Exercises whose last sessions show progress in no way: neither more
-  /// weight, nor more reps, nor more volume. Longest first.
+  /// weight, nor more reps, nor more volume. [Stagnation.weeks] counts from
+  /// the first of these sessions to today. Longest first.
   Future<List<Stagnation>> stagnating() async {
     final byExercise = <int, (String, List<(DateTime, double?, int, double)>)>{};
     for (final r in _db.select(
@@ -625,12 +637,13 @@ class Api {
           ? sessions.sublist(sessions.length - stagnationWindow)
           : sessions;
       if (window.length < stagnationMinSessions) continue;
+      if (_daysBetween(window.last.$1, _today) > stagnationRecentDays) continue;
       final weight = [for (final w in window) w.$2];
       final reps = [for (final w in window) w.$3];
       final volume = [for (final w in window) w.$4];
       if (improved(weight) || improved(reps) || improved(volume)) continue;
       final byWeight = weight.every((w) => w != null);
-      final days = window.last.$1.difference(window.first.$1).inDays;
+      final days = _daysBetween(window.first.$1, _today);
       result.add(
         Stagnation(
           exerciseName: name,
@@ -650,12 +663,12 @@ class Api {
   Future<WeightHistory> weightHistory({int days = 90}) async {
     final entries = [
       for (final r in _db.select('SELECT * FROM weights WHERE day >= ? ORDER BY day', [
-        date(_today.subtract(Duration(days: days))),
+        date(_addDays(_today, -days)),
       ]))
         WeightEntry(r['id'] as int, _dn(r['kg'])!, _day(r['day'] as String)),
     ];
     double? trend;
-    final weekAgo = _today.subtract(const Duration(days: 7));
+    final weekAgo = _addDays(_today, -7);
     final recent = entries.where((e) => !e.date.isBefore(weekAgo)).toList();
     final older = entries.where((e) => e.date.isBefore(weekAgo)).toList();
     if (recent.isNotEmpty && older.isNotEmpty) trend = _round(recent.last.kg - older.last.kg);

@@ -1,0 +1,1 @@
+Fehlerbehebungen: Bleibt die App über Mitternacht offen oder wird sie am nächsten Tag wieder geöffnet, springt die Tagesansicht auf den neuen Tag. „Beobachten“ zeigt nur noch Übungen der letzten 6 Wochen, die Dauer zählt bis heute. Der Vergleich „ggü. Vorwoche“ stimmt jetzt auch in der Woche nach der Zeitumstellung.

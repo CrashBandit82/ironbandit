@@ -32,12 +32,43 @@ class _TrainingTabState extends State<TrainingTab> {
   Timer? _clock;
   int _revision = -1;
 
+  /// The view showed today when it was last set; then it moves on at midnight
+  /// and when the app comes back the next day.
+  var _showsToday = true;
+  Timer? _midnight;
+  AppLifecycleListener? _lifecycle;
+
   static DateTime get _today {
     final n = DateTime.now();
     return DateTime(n.year, n.month, n.day);
   }
 
   bool get _isToday => _day == _today;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _followToday);
+    _scheduleMidnight();
+  }
+
+  void _scheduleMidnight() {
+    final n = DateTime.now();
+    _midnight?.cancel();
+    _midnight = Timer(DateTime(n.year, n.month, n.day + 1).difference(n) + const Duration(seconds: 1), () {
+      _followToday();
+      _scheduleMidnight();
+    });
+  }
+
+  void _followToday() {
+    if (!mounted) return;
+    if (_showsToday && _day != _today) {
+      _setDay(_today);
+    } else {
+      setState(() {}); // "yesterday" and the day arrows depend on the date
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -53,6 +84,8 @@ class _TrainingTabState extends State<TrainingTab> {
   @override
   void dispose() {
     _clock?.cancel();
+    _midnight?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 
@@ -87,6 +120,7 @@ class _TrainingTabState extends State<TrainingTab> {
   void _setDay(DateTime d) {
     setState(() {
       _day = d;
+      _showsToday = d == _today;
       _logs = null;
     });
     _load();
@@ -128,6 +162,7 @@ class _TrainingTabState extends State<TrainingTab> {
     final w = await context.api.startPlan(p.id);
     if (!mounted) return;
     if (_day != _today) _day = _today;
+    _showsToday = true;
     await _load();
     if (!mounted) return;
     final first = w.entries.firstWhere((e) => !e.done, orElse: () => w.entries.first);
@@ -251,7 +286,7 @@ class _TrainingTabState extends State<TrainingTab> {
 
   Widget _header(BuildContext context) {
     final t = context.t;
-    final yesterday = _today.subtract(const Duration(days: 1));
+    final yesterday = DateTime(_today.year, _today.month, _today.day - 1);
     final date = DateFormat.MMMMd(context.locale).format(_day);
     final label = _isToday
         ? '${t.today}, $date'
