@@ -1,10 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
 import '../data/models.dart';
 import 'theme.dart';
+import 'trend_chart.dart';
 import 'widgets.dart';
 
 class WeightTab extends StatefulWidget {
@@ -182,8 +181,8 @@ class _WeightTabState extends State<WeightTab> {
                                       '${t.weightChartTitle}: ${t.weightStart} ${fmtNum(context, h.start!)} kg, ${t.weightCurrent} ${fmtNum(context, h.latest!)} kg',
                                   excludeSemantics: true,
                                   child: CustomPaint(
-                                    painter: _WeightChart(
-                                      h.entries,
+                                    painter: TrendChart(
+                                      [for (final e in h.entries) (e.date, e.kg)],
                                       DateFormat.Md(locale),
                                       (v) => fmtNum(context, v),
                                       context.c,
@@ -277,85 +276,4 @@ class _WeightTabState extends State<WeightTab> {
         : Icons.trending_flat;
     return _stat(label, '${fmtNum(context, trend.abs())} kg', c.soft, icon: icon);
   }
-}
-
-class _WeightChart extends CustomPainter {
-  _WeightChart(this.entries, this.dateFmt, this.kgFmt, this.c);
-
-  final List<WeightEntry> entries;
-  final DateFormat dateFmt;
-  final String Function(double) kgFmt;
-  final Palette c;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const pad = 16.0;
-    final weights = entries.map((e) => e.kg);
-    final lo = weights.reduce(math.min) - 1;
-    final hi = weights.reduce(math.max) + 1;
-    final range = hi - lo;
-    final w = size.width - 2 * pad;
-    final h = size.height - 2 * pad;
-    Offset pt(int i) => Offset(pad + i / (entries.length - 1) * w, pad + (hi - entries[i].kg) / range * h);
-
-    final grid = Paint()
-      ..color = c.border
-      ..strokeWidth = 1;
-    for (final f in [0.0, 0.5, 1.0]) {
-      final y = pad + f * h;
-      for (var x = pad; x < size.width - pad; x += 8) {
-        canvas.drawLine(Offset(x, y), Offset(math.min(x + 4, size.width - pad), y), grid);
-      }
-    }
-
-    final line = Path()..moveTo(pt(0).dx, pt(0).dy);
-    for (var i = 1; i < entries.length; i++) {
-      line.lineTo(pt(i).dx, pt(i).dy);
-    }
-    final area = Path.from(line)
-      ..lineTo(pad + w, pad + h)
-      ..lineTo(pad, pad + h)
-      ..close();
-    canvas.drawPath(
-      area,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [c.brandLine.withValues(alpha: 0.25), c.brandLine.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
-    );
-    canvas.drawPath(
-      line,
-      Paint()
-        ..color = c.brandLine
-        ..strokeWidth = 2.5
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawCircle(pt(0), 4, Paint()..color = c.muted);
-    final last = pt(entries.length - 1);
-    canvas.drawCircle(last, 6, Paint()..color = c.card);
-    canvas.drawCircle(last, 4.5, Paint()..color = c.brandLine);
-
-    void label(String text, Offset at, Color color, {bool bold = false}) {
-      final tp = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: TextStyle(color: color, fontSize: 11, fontWeight: bold ? FontWeight.bold : null),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final dx = (at.dx - tp.width / 2).clamp(0.0, size.width - tp.width);
-      tp.paint(canvas, Offset(dx, at.dy));
-    }
-
-    label(dateFmt.format(entries.first.date), Offset(pad, size.height - 13), c.faint);
-    label(dateFmt.format(entries.last.date), Offset(size.width - pad, size.height - 13), c.faint);
-    label(kgFmt(entries.last.kg), last.translate(0, -19), c.brandLine, bold: true);
-  }
-
-  @override
-  bool shouldRepaint(_WeightChart old) => old.entries != entries || old.c != c;
 }

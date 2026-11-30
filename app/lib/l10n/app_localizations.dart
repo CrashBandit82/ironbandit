@@ -62,7 +62,8 @@ import 'app_localizations_en.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,15 +84,19 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('de'), Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
+    Locale('en'),
+  ];
 
   /// No description provided for @appName.
   ///
@@ -1387,9 +1393,178 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Freie Software unter der GNU AGPL-3.0'**
   String get license;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Verlauf'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diese Übung ist noch nichts eingetragen.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Rekorde'**
+  String get historyRecords;
+
+  /// No description provided for @historyChart.
+  ///
+  /// In de, this message translates to:
+  /// **'Entwicklung'**
+  String get historyChart;
+
+  /// No description provided for @historySessions.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Trainings'**
+  String get historySessions;
+
+  /// No description provided for @recHeaviest.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstes Gewicht'**
+  String get recHeaviest;
+
+  /// No description provided for @recOneRepMax.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschätztes 1RM'**
+  String get recOneRepMax;
+
+  /// No description provided for @recMostReps.
+  ///
+  /// In de, this message translates to:
+  /// **'Meiste Wdh. in einem Satz'**
+  String get recMostReps;
+
+  /// No description provided for @recVolume.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestes Volumen'**
+  String get recVolume;
+
+  /// No description provided for @recLongest.
+  ///
+  /// In de, this message translates to:
+  /// **'Längste Dauer'**
+  String get recLongest;
+
+  /// No description provided for @recFarthest.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiteste Distanz'**
+  String get recFarthest;
+
+  /// No description provided for @oneRepMaxHint.
+  ///
+  /// In de, this message translates to:
+  /// **'1RM = Maximalgewicht für eine Wiederholung, geschätzt nach Epley aus Sätzen mit bis zu {reps} Wdh.'**
+  String oneRepMaxHint(int reps);
+
+  /// No description provided for @chartTopWeight.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstgewicht'**
+  String get chartTopWeight;
+
+  /// No description provided for @chartReps.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederholungen'**
+  String get chartReps;
+
+  /// No description provided for @chartDistance.
+  ///
+  /// In de, this message translates to:
+  /// **'Distanz'**
+  String get chartDistance;
+
+  /// No description provided for @chartDuration.
+  ///
+  /// In de, this message translates to:
+  /// **'Dauer'**
+  String get chartDuration;
+
+  /// No description provided for @machineTaken.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät besetzt?'**
+  String get machineTaken;
+
+  /// No description provided for @machineTakenTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät besetzt'**
+  String get machineTakenTitle;
+
+  /// No description provided for @machineTakenSub.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiche für heute aus – dein Plan bleibt, wie er ist.'**
+  String get machineTakenSub;
+
+  /// No description provided for @doLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später machen'**
+  String get doLater;
+
+  /// No description provided for @doLaterSub.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Übung kommt ans Ende, du machst mit der nächsten weiter.'**
+  String get doLaterSub;
+
+  /// No description provided for @instead.
+  ///
+  /// In de, this message translates to:
+  /// **'Stattdessen'**
+  String get instead;
+
+  /// No description provided for @noAlternatives.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine passende Übung gefunden.'**
+  String get noAlternatives;
+
+  /// No description provided for @pickOtherExercise.
+  ///
+  /// In de, this message translates to:
+  /// **'Andere Übung wählen'**
+  String get pickOtherExercise;
+
+  /// No description provided for @swapNeedsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier sind schon Werte eingetragen – tauschen lässt sich nur eine leere Übung.'**
+  String get swapNeedsEmpty;
+
+  /// No description provided for @asPlanned.
+  ///
+  /// In de, this message translates to:
+  /// **'laut Plan'**
+  String get asPlanned;
+
+  /// No description provided for @pickedBefore.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{schon 1× gewählt} other{schon {count}× gewählt}}'**
+  String pickedBefore(int count);
+
+  /// No description provided for @swappedFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'statt {name}'**
+  String swappedFrom(String name);
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1398,7 +1573,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['de', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['de', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

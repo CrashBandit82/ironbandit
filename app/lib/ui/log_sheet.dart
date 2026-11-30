@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 
 import '../data/api.dart';
 import '../data/models.dart';
+import 'exercise_history.dart';
+import 'exercise_picker.dart';
 import 'rest_bar.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -32,6 +34,9 @@ class _LogSheetState extends State<_LogSheet> {
   Exercise? _exercise;
   late final Map<int, bool> _done = {for (final e in widget.workout?.entries ?? <WorkoutEntry>[]) e.log.id: e.done};
 
+  /// Entries of the workout; order and exercises change with "machine taken".
+  late List<WorkoutEntry> _entries = widget.workout?.entries ?? const [];
+
   final _weight = TextEditingController();
   final _reps = TextEditingController();
   final _duration = TextEditingController();
@@ -44,7 +49,24 @@ class _LogSheetState extends State<_LogSheet> {
   late int _restSeconds = context.session.settings.restSeconds;
   var _busy = false;
 
-  List<int> get _order => [for (final e in widget.workout?.entries ?? <WorkoutEntry>[]) e.log.id];
+  List<int> get _order => [for (final e in _entries) e.log.id];
+
+  /// The next exercise not done yet after this one, from the start again.
+  int? get _nextOpen {
+    final order = _order;
+    final i = order.indexOf(_logId);
+    for (final id in [...order.sublist(i + 1), ...order.sublist(0, i)]) {
+      if (!(_done[id] ?? false)) return id;
+    }
+    return null;
+  }
+
+  void _setEntries(Workout w) => setState(() {
+    _entries = w.entries;
+    for (final e in w.entries) {
+      _done[e.log.id] = e.done;
+    }
+  });
 
   @override
   void initState() {
@@ -196,12 +218,38 @@ class _LogSheetState extends State<_LogSheet> {
     setState(() => _done[_logId] = done);
     if (!done) return;
     // on to the next open exercise
-    final order = _order;
-    final i = order.indexOf(_logId);
-    for (final id in [...order.sublist(i + 1), ...order.sublist(0, i)]) {
-      if (!(_done[id] ?? false)) return _go(id);
-    }
+    final next = _nextOpen;
+    if (next != null) return _go(next);
     if (mounted) Navigator.pop(context);
+  }
+
+  /// "Machine taken": do this exercise later, or another one instead today.
+  Future<void> _machineTaken() async {
+    final w = widget.workout!;
+    final api = context.api;
+    _flushNote();
+    if (_log!.isCardio) await _saveCardio();
+    final log = await api.log(_logId);
+    final alternatives = log.isEmpty ? await api.alternatives(w.id, _logId) : const <Alternative>[];
+    if (!mounted) return;
+    final next = _nextOpen;
+    final choice = await showSheet<Object>(
+      context,
+      (_) => _MachineTakenSheet(canPostpone: next != null, canSwap: log.isEmpty, alternatives: alternatives),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == _Taken.later) {
+      final updated = await api.postponeEntry(w.id, _logId);
+      if (!mounted) return;
+      _setEntries(updated);
+      return _go(next!);
+    }
+    final target = choice == _Taken.other ? await pickExercise(context) : choice as Exercise;
+    if (target == null || !mounted) return;
+    final updated = await api.swapExercise(w.id, _logId, target.id);
+    if (!mounted) return;
+    _setEntries(updated);
+    await _load(); // the new exercise: its last sets and note
   }
 
   Future<void> _pickRest() async {
@@ -236,7 +284,7 @@ class _LogSheetState extends State<_LogSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (widget.workout != null) _pager(context),
-                  Text(log.exerciseName, style: context.tt.titleLarge),
+                  _title(context, log),
                   const SizedBox(height: 14),
                   if (log.isCardio) _cardio(context) else ..._strength(context, log),
                   if (_exercise != null) ...[const SizedBox(height: 16), _noteField(context)],
@@ -262,6 +310,37 @@ class _LogSheetState extends State<_LogSheet> {
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _title(BuildContext context, LogEntry log) {
+    final t = context.t;
+    final c = context.c;
+    final swappedFrom = _entries.where((e) => e.log.id == _logId).firstOrNull?.swappedFrom;
+    final open = widget.workout != null && !(_done[_logId] ?? false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(log.exerciseName, style: context.tt.titleLarge)),
+            if (_exercise != null)
+              IconButton(
+                tooltip: t.historyTitle,
+                onPressed: () => openExerciseHistory(context, _exercise!),
+                icon: Icon(Icons.insights_outlined, color: c.accent),
+              ),
+          ],
+        ),
+        if (swappedFrom != null) Text(t.swappedFrom(swappedFrom), style: context.tt.bodySmall),
+        if (open)
+          TextButton.icon(
+            onPressed: _machineTaken,
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+            icon: const Icon(Icons.swap_horiz, size: 20),
+            label: Text(t.machineTaken),
+          ),
+      ],
     );
   }
 
@@ -576,5 +655,85 @@ class _RestDurationDialogState extends State<RestDurationDialog> {
         TextButton(onPressed: () => Navigator.pop(context, (_seconds, _asDefault)), child: Text(t.ok)),
       ],
     );
+  }
+}
+
+enum _Taken { later, other }
+
+/// Choices when the machine is taken; pops with [_Taken] or the [Exercise]
+/// to do instead.
+class _MachineTakenSheet extends StatelessWidget {
+  const _MachineTakenSheet({required this.canPostpone, required this.canSwap, required this.alternatives});
+
+  final bool canPostpone;
+
+  /// Only an entry without values can become another exercise.
+  final bool canSwap;
+  final List<Alternative> alternatives;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final c = context.c;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.machineTakenTitle, style: context.tt.titleLarge),
+          const SizedBox(height: 4),
+          Text(t.machineTakenSub, style: TextStyle(color: c.soft)),
+          const SizedBox(height: 8),
+          if (canPostpone)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.schedule, color: c.accent),
+              title: Text(t.doLater),
+              subtitle: Text(t.doLaterSub),
+              onTap: () => Navigator.pop(context, _Taken.later),
+            ),
+          if (canSwap) ...[
+            const SizedBox(height: 8),
+            SectionLabel(t.instead),
+            if (alternatives.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(t.noAlternatives, style: TextStyle(color: c.muted)),
+              ),
+            for (final a in alternatives)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(a.planned ? Icons.undo : Icons.swap_horiz, color: c.soft),
+                title: Text(a.exercise.name),
+                subtitle: _subtitle(context, a),
+                onTap: () => Navigator.pop(context, a.exercise),
+              ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.search, color: c.soft),
+              title: Text(t.pickOtherExercise),
+              onTap: () => Navigator.pop(context, _Taken.other),
+            ),
+          ] else
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(t.swapNeedsEmpty, style: TextStyle(color: c.muted)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget? _subtitle(BuildContext context, Alternative a) {
+    final t = context.t;
+    final e = a.exercise;
+    final parts = [
+      if (a.planned) t.asPlanned,
+      if (a.swaps > 0) t.pickedBefore(a.swaps),
+      if (e.category != null) categoryLabel(context, e.category!),
+      ?e.muscleGroup,
+      ?e.equipment,
+    ];
+    return parts.isEmpty ? null : Text(parts.join(' · '));
   }
 }

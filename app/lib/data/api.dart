@@ -26,31 +26,32 @@ const backupVersion = 1;
 /// A running workout older than this counts as abandoned.
 const workoutMaxAge = Duration(hours: 12);
 
-/// Starter exercises (name de, name en, category, equipment, cardio), added
-/// once to an empty database in the device language.
+/// Starter exercises (name de, name en, category, equipment, cardio, muscle
+/// group de, muscle group en), added once to an empty database in the device
+/// language.
 const _defaultExercises = [
-  ('Bankdrücken', 'Bench Press', 'Push', 'Barbell', false),
-  ('Schulterdrücken', 'Overhead Press', 'Push', 'Barbell', false),
-  ('Liegestütze', 'Push-ups', 'Push', 'Bodyweight', false),
-  ('Dips', 'Dips', 'Push', 'Bodyweight', false),
-  ('Trizeps-Pushdown', 'Triceps Pushdown', 'Push', 'Machine', false),
-  ('Klimmzüge', 'Pull-ups', 'Pull', 'Bodyweight', false),
-  ('Latzug', 'Lat Pulldown', 'Pull', 'Machine', false),
-  ('Rudern vorgebeugt', 'Bent-over Row', 'Pull', 'Barbell', false),
-  ('Kreuzheben', 'Deadlift', 'Pull', 'Barbell', false),
-  ('Bizeps-Curls', 'Biceps Curls', 'Pull', 'Dumbbell', false),
-  ('Kniebeugen', 'Squats', 'Legs', 'Barbell', false),
-  ('Beinpresse', 'Leg Press', 'Legs', 'Machine', false),
-  ('Ausfallschritte', 'Lunges', 'Legs', 'Dumbbell', false),
-  ('Wadenheben', 'Calf Raises', 'Legs', 'Machine', false),
-  ('Rumänisches Kreuzheben', 'Romanian Deadlift', 'Legs', 'Barbell', false),
-  ('Plank', 'Plank', 'Core', 'Bodyweight', false),
-  ('Crunches', 'Crunches', 'Core', 'Bodyweight', false),
-  ('Russian Twists', 'Russian Twists', 'Core', 'Bodyweight', false),
-  ('Laufen', 'Running', 'Cardio', null, true),
-  ('Radfahren', 'Cycling', 'Cardio', null, true),
-  ('Rudergerät', 'Rowing Machine', 'Cardio', 'Machine', true),
-  ('Springseil', 'Jump Rope', 'Cardio', 'Bodyweight', true),
+  ('Bankdrücken', 'Bench Press', 'Push', 'Barbell', false, 'Brust', 'Chest'),
+  ('Schulterdrücken', 'Overhead Press', 'Push', 'Barbell', false, 'Schultern', 'Shoulders'),
+  ('Liegestütze', 'Push-ups', 'Push', 'Bodyweight', false, 'Brust', 'Chest'),
+  ('Dips', 'Dips', 'Push', 'Bodyweight', false, 'Trizeps', 'Triceps'),
+  ('Trizeps-Pushdown', 'Triceps Pushdown', 'Push', 'Machine', false, 'Trizeps', 'Triceps'),
+  ('Klimmzüge', 'Pull-ups', 'Pull', 'Bodyweight', false, 'Rücken', 'Back'),
+  ('Latzug', 'Lat Pulldown', 'Pull', 'Machine', false, 'Rücken', 'Back'),
+  ('Rudern vorgebeugt', 'Bent-over Row', 'Pull', 'Barbell', false, 'Rücken', 'Back'),
+  ('Kreuzheben', 'Deadlift', 'Pull', 'Barbell', false, 'Unterer Rücken', 'Lower back'),
+  ('Bizeps-Curls', 'Biceps Curls', 'Pull', 'Dumbbell', false, 'Bizeps', 'Biceps'),
+  ('Kniebeugen', 'Squats', 'Legs', 'Barbell', false, 'Oberschenkel', 'Quads'),
+  ('Beinpresse', 'Leg Press', 'Legs', 'Machine', false, 'Oberschenkel', 'Quads'),
+  ('Ausfallschritte', 'Lunges', 'Legs', 'Dumbbell', false, 'Oberschenkel', 'Quads'),
+  ('Wadenheben', 'Calf Raises', 'Legs', 'Machine', false, 'Waden', 'Calves'),
+  ('Rumänisches Kreuzheben', 'Romanian Deadlift', 'Legs', 'Barbell', false, 'Beinbeuger', 'Hamstrings'),
+  ('Plank', 'Plank', 'Core', 'Bodyweight', false, 'Bauch', 'Abs'),
+  ('Crunches', 'Crunches', 'Core', 'Bodyweight', false, 'Bauch', 'Abs'),
+  ('Russian Twists', 'Russian Twists', 'Core', 'Bodyweight', false, 'Bauch', 'Abs'),
+  ('Laufen', 'Running', 'Cardio', null, true, null, null),
+  ('Radfahren', 'Cycling', 'Cardio', null, true, null, null),
+  ('Rudergerät', 'Rowing Machine', 'Cardio', 'Machine', true, null, null),
+  ('Springseil', 'Jump Rope', 'Cardio', 'Bodyweight', true, null, null),
 ];
 
 const _equipmentDe = {
@@ -194,21 +195,38 @@ class Api {
   Future<void> setThemeMode(String mode) async => _setSetting('theme', mode);
 
   /// Adds the starter exercises once (not again after the user deleted them).
+  /// Starter exercises from before 2.1 get their muscle group once, where the
+  /// user left it empty; "machine taken" suggests by muscle group.
   void seedExercises({required bool german}) {
-    if (_setting('seeded') != null) return;
-    _transaction(() {
-      if (_db.select('SELECT 1 FROM exercises LIMIT 1').isEmpty) {
-        for (final (de, en, category, equipment, cardio) in _defaultExercises) {
-          _db.execute('INSERT INTO exercises (name, category, equipment, is_cardio) VALUES (?, ?, ?, ?)', [
-            german ? de : en,
-            category,
-            german ? _equipmentDe[equipment] : equipment,
-            cardio ? 1 : 0,
+    if (_setting('seeded') == null) {
+      _transaction(() {
+        if (_db.select('SELECT 1 FROM exercises LIMIT 1').isEmpty) {
+          for (final (de, en, category, equipment, cardio, muscleDe, muscleEn) in _defaultExercises) {
+            _db.execute('INSERT INTO exercises (name, category, equipment, is_cardio, muscle_group) VALUES (?, ?, ?, ?, ?)', [
+              german ? de : en,
+              category,
+              german ? _equipmentDe[equipment] : equipment,
+              cardio ? 1 : 0,
+              german ? muscleDe : muscleEn,
+            ]);
+          }
+        }
+        _setSetting('seeded', '1');
+      });
+    }
+    if (_setting('muscles') == null) {
+      _transaction(() {
+        for (final (de, en, _, _, _, muscleDe, muscleEn) in _defaultExercises) {
+          if (muscleDe == null) continue;
+          _db.execute('UPDATE exercises SET muscle_group = ? WHERE muscle_group IS NULL AND name IN (?, ?)', [
+            german ? muscleDe : muscleEn,
+            de,
+            en,
           ]);
         }
-      }
-      _setSetting('seeded', '1');
-    });
+        _setSetting('muscles', '1');
+      });
+    }
   }
 
   // ── Exercises ──────────────────────────────────────────────────────────
@@ -464,13 +482,193 @@ class Api {
     durationSec: w['duration_sec'] as int?,
     entries: [
       for (final r in _db.select(
-        'SELECT l.*, COALESCE(e.is_cardio, 0) is_cardio, we.done FROM workout_entries we JOIN logs l ON l.id = we.log_id '
-        'LEFT JOIN exercises e ON e.id = l.exercise_id WHERE we.workout_id = ? ORDER BY we.position',
+        'SELECT l.*, COALESCE(e.is_cardio, 0) is_cardio, we.done, sf.name swapped_name '
+        'FROM workout_entries we JOIN logs l ON l.id = we.log_id LEFT JOIN exercises e ON e.id = l.exercise_id '
+        'LEFT JOIN exercises sf ON sf.id = we.swapped_from WHERE we.workout_id = ? ORDER BY we.position',
         [w['id']],
       ))
-        WorkoutEntry(log: _logFromRow(r), done: r['done'] == 1),
+        WorkoutEntry(log: _logFromRow(r), done: r['done'] == 1, swappedFrom: r['swapped_name'] as String?),
     ],
   );
+
+  Workout _workoutById(int id) {
+    final r = _db.select('SELECT * FROM workouts WHERE id = ?', [id]);
+    if (r.isEmpty) throw ApiException(404);
+    return _workout(r.first);
+  }
+
+  // ── Machine taken ──────────────────────────────────────────────────────
+
+  /// (planned exercise id, current exercise id) of a workout entry.
+  (int?, int?) _entryExercises(int workoutId, int logId) {
+    final r = _db.select(
+      'SELECT we.swapped_from, l.exercise_id FROM workout_entries we JOIN logs l ON l.id = we.log_id '
+      'WHERE we.workout_id = ? AND we.log_id = ?',
+      [workoutId, logId],
+    );
+    if (r.isEmpty) throw ApiException(404);
+    final current = r.first['exercise_id'] as int?;
+    return ((r.first['swapped_from'] as int?) ?? current, current);
+  }
+
+  static const maxAlternatives = 8;
+
+  /// What to do instead of the entry [logId] when its machine is taken, for
+  /// the planned exercise: the planned one itself after a switch, then the
+  /// ones the user switched to before, then the same muscle group or category
+  /// (other equipment first, then the most used). None that is in the workout.
+  Future<List<Alternative>> alternatives(int workoutId, int logId) async {
+    final (plannedId, _) = _entryExercises(workoutId, logId);
+    if (plannedId == null) return const [];
+    final planned = _exerciseById(plannedId);
+    final inWorkout = {
+      for (final r in _db.select(
+        'SELECT l.exercise_id FROM workout_entries we JOIN logs l ON l.id = we.log_id WHERE we.workout_id = ?',
+        [workoutId],
+      ))
+        r['exercise_id'] as int?,
+    };
+    final swaps = {
+      for (final r in _db.select('SELECT to_id, n FROM swaps WHERE from_id = ?', [plannedId]))
+        r['to_id'] as int: r['n'] as int,
+    };
+    bool same(String? a, String? b) => a != null && b != null && a.toLowerCase() == b.toLowerCase();
+    final ranked = <(Alternative, List<int>)>[];
+    for (final e in await exercises()) {
+      if (inWorkout.contains(e.id) || e.isCardio != planned.isCardio) continue;
+      final isPlanned = e.id == plannedId;
+      final n = swaps[e.id] ?? 0;
+      final muscle = same(e.muscleGroup, planned.muscleGroup);
+      final category = same(e.category, planned.category);
+      if (!isPlanned && n == 0 && !muscle && !category) continue;
+      // smaller sorts first; exercises() is already by use, then name
+      final key = [isPlanned ? 0 : 1, -n, muscle ? 0 : 1, category ? 0 : 1, same(e.equipment, planned.equipment) ? 1 : 0];
+      ranked.add((Alternative(e, planned: isPlanned, swaps: n), key));
+    }
+    int compare(List<int> a, List<int> b) {
+      for (var i = 0; i < a.length; i++) {
+        if (a[i] != b[i]) return a[i].compareTo(b[i]);
+      }
+      return 0;
+    }
+
+    // List.sort is not stable: keep the use order for equal keys by index
+    final indexed = [...ranked.indexed]
+      ..sort((a, b) {
+        final c = compare(a.$2.$2, b.$2.$2);
+        return c != 0 ? c : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, (a, _)) in indexed.take(maxAlternatives)) a];
+  }
+
+  /// Does [exerciseId] instead of the planned exercise of the empty entry
+  /// [logId], in this workout only; the plan stays as it is. Remembered for
+  /// the next suggestions. Throws [ApiException] 409 when the entry has values.
+  Future<Workout> swapExercise(int workoutId, int logId, int exerciseId) async {
+    final (plannedId, currentId) = _entryExercises(workoutId, logId);
+    if (!(await log(logId)).isEmpty) throw ApiException(409);
+    final e = _exerciseById(exerciseId);
+    if (e.id != currentId) {
+      _transaction(() {
+        _db.execute('UPDATE logs SET exercise_id = ?, exercise_name = ? WHERE id = ?', [e.id, e.name, logId]);
+        _db.execute('UPDATE exercises SET use_count = MAX(use_count - 1, 0) WHERE id = ?', [currentId]);
+        _db.execute('UPDATE exercises SET use_count = use_count + 1 WHERE id = ?', [e.id]);
+        final back = e.id == plannedId;
+        _db.execute('UPDATE workout_entries SET swapped_from = ? WHERE workout_id = ? AND log_id = ?', [
+          back ? null : plannedId,
+          workoutId,
+          logId,
+        ]);
+        if (!back && plannedId != null) {
+          _db.execute(
+            'INSERT INTO swaps (from_id, to_id, n) VALUES (?, ?, 1) ON CONFLICT (from_id, to_id) DO UPDATE SET n = n + 1',
+            [plannedId, e.id],
+          );
+        }
+      });
+    }
+    return _workoutById(workoutId);
+  }
+
+  /// Moves the entry to the end of the workout, for when the machine is free.
+  Future<Workout> postponeEntry(int workoutId, int logId) async {
+    _db.execute(
+      'UPDATE workout_entries SET position = (SELECT MAX(position) + 1 FROM workout_entries WHERE workout_id = ?) '
+      'WHERE workout_id = ? AND log_id = ?',
+      [workoutId, workoutId, logId],
+    );
+    return _workoutById(workoutId);
+  }
+
+  // ── History of an exercise ─────────────────────────────────────────────
+
+  /// Every training of the exercise with values, oldest first, with records.
+  Future<ExerciseHistory> exerciseHistory(int exerciseId) async {
+    final sessions = <HistorySession>[];
+    int? logId;
+    late DateTime day;
+    double? duration, distance;
+    var sets = <WorkoutSet>[];
+    void close() {
+      if (logId == null) return;
+      final s = HistorySession(day: day, sets: sets, durationMin: duration, distanceKm: distance);
+      if (sets.isNotEmpty || duration != null || distance != null) sessions.add(s);
+    }
+
+    for (final r in _db.select(
+      'SELECT l.id, l.day, l.duration_min, l.distance_km, s.id set_id, s.set_number, s.reps, s.weight_kg '
+      'FROM logs l LEFT JOIN sets s ON s.log_id = l.id WHERE l.exercise_id = ? '
+      'ORDER BY l.day, l.created_at, l.id, s.set_number',
+      [exerciseId],
+    )) {
+      if (r['id'] != logId) {
+        close();
+        logId = r['id'] as int;
+        day = _day(r['day'] as String);
+        duration = _dn(r['duration_min']);
+        distance = _dn(r['distance_km']);
+        sets = [];
+      }
+      if (r['set_id'] != null) {
+        sets.add(
+          WorkoutSet(
+            id: r['set_id'] as int,
+            setNumber: r['set_number'] as int,
+            reps: r['reps'] as int,
+            weightKg: _dn(r['weight_kg']),
+          ),
+        );
+      }
+    }
+    close();
+
+    // first day a value was reached; later equal values don't replace it
+    Best? best(Best? old, double? value, DateTime day, [int? reps]) =>
+        value == null || value <= 0 || (old != null && value <= old.value) ? old : Best(value, day, reps);
+    Best? heaviest, oneRepMax, mostReps, bestVolume, longest, farthest;
+    for (final s in sessions) {
+      for (final set in s.sets) {
+        final kg = set.weightKg;
+        heaviest = best(heaviest, kg, s.day, set.reps);
+        if (kg != null && set.reps <= ExerciseHistory.oneRepMaxReps) {
+          oneRepMax = best(oneRepMax, _round(set.reps == 1 ? kg : kg * (1 + set.reps / 30)), s.day);
+        }
+        mostReps = best(mostReps, set.reps.toDouble(), s.day);
+      }
+      bestVolume = best(bestVolume, _round(s.volume), s.day);
+      longest = best(longest, s.durationMin, s.day);
+      farthest = best(farthest, s.distanceKm, s.day);
+    }
+    return ExerciseHistory(
+      sessions: sessions,
+      heaviest: heaviest,
+      oneRepMax: oneRepMax,
+      mostReps: mostReps,
+      bestVolume: bestVolume,
+      longest: longest,
+      farthest: farthest,
+    );
+  }
 
   /// The running workout, null when none is running.
   Future<Workout?> activeWorkout() async {
@@ -859,6 +1057,7 @@ class Api {
     'workouts',
     'workout_entries',
     'weights',
+    'swaps',
   ];
 
   /// Settings of this device that a backup neither carries nor replaces

@@ -4,6 +4,8 @@ IronBandit is a free, ad-free workout log for strength training. It works offlin
 <ul>
 <li>Workout plans like "Push Day" – only exercises and their order; start a plan and work through it exercise by exercise, with workout duration</li>
 <li>Log weight and reps set by set, prefilled from your last set and your last workout</li>
+<li>"Machine taken?" during a workout: do the exercise later, or switch to a fitting alternative for today only – the plan stays as it is, and the app remembers what you switch to</li>
+<li>History per exercise: records (heaviest set, estimated 1RM, most reps, best volume) and a chart of top weight and volume</li>
 <li>Rest timer with a notification and vibration when the rest is over, also in the background</li>
 <li>Weekly overview with a weekly goal, volume compared to last week and a hint when an exercise stalls</li>
 <li>Lasting notes per exercise, 22 starter exercises and as many of your own as you like</li>

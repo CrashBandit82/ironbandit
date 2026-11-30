@@ -313,4 +313,110 @@ void main() {
   test('search folding', () {
     expect(foldText('Rudergerät Übung ß'), 'rudergerat ubung s');
   });
+
+  Future<Exercise> pull(String name, String equipment, [String? muscle]) => api.createExercise(
+    ExerciseInput(name: name, category: 'Pull', equipment: equipment, muscleGroup: muscle),
+  );
+
+  test('machine taken: switch for today, remembered, back to the plan', () async {
+    final lat = await pull('Lat Pulldown', 'Machine', 'Back');
+    await pull('Pull-up', 'Bodyweight', 'Back');
+    final row = await pull('Cable Row', 'Machine');
+    await pull('Curl', 'Dumbbell');
+    final bench = await ex('Bench');
+    await ex('Run', cardio: true);
+    final plan = await api.savePlan(null, 'Back', [(lat.id, null), (bench.id, null)]);
+    var w = await api.startPlan(plan);
+    final entry = w.entries.first.log;
+
+    // same muscle group first, then other equipment; nothing in the workout, no cardio
+    var alt = await api.alternatives(w.id, entry.id);
+    expect(alt.map((a) => a.exercise.name), ['Pull-up', 'Curl', 'Cable Row']);
+
+    w = await api.swapExercise(w.id, entry.id, row.id);
+    expect((w.entries.first.log.exerciseName, w.entries.first.swappedFrom), ('Cable Row', 'Lat Pulldown'));
+    expect((await api.plans()).single.items.first.exercise.name, 'Lat Pulldown');
+    alt = await api.alternatives(w.id, entry.id);
+    expect(alt.map((a) => (a.exercise.name, a.planned)), [('Lat Pulldown', true), ('Pull-up', false), ('Curl', false)]);
+
+    // back to the plan; next time the remembered switch comes first
+    w = await api.swapExercise(w.id, entry.id, lat.id);
+    expect((w.entries.first.log.exerciseName, w.entries.first.swappedFrom), ('Lat Pulldown', null));
+    alt = await api.alternatives(w.id, entry.id);
+    expect(alt.map((a) => (a.exercise.name, a.swaps)), [('Cable Row', 1), ('Pull-up', 0), ('Curl', 0)]);
+    expect(((await api.exercise(lat.id)).useCount, (await api.exercise(row.id)).useCount), (1, 0));
+
+    // the switch survives a backup
+    final other = Api(prepare(sqlite3.openInMemory()), clock: () => now);
+    await other.importBackup(await api.exportBackup());
+    expect((await other.alternatives(w.id, entry.id)).first.swaps, 1);
+
+    // with values logged only "later" is left
+    await api.addSet(entry.id, 10, 50);
+    await expectLater(
+      api.swapExercise(w.id, entry.id, row.id),
+      throwsA(isA<ApiException>().having((e) => e.status, 'status', 409)),
+    );
+    w = await api.postponeEntry(w.id, entry.id);
+    expect(w.entries.map((e) => e.log.exerciseName), ['Bench', 'Lat Pulldown']);
+  });
+
+  test('history of an exercise: trainings oldest first and records', () async {
+    final bench = await ex('Bench');
+    await logSets(bench, DateTime(2026, 10, 1), [(10, 60), (8, 70)]);
+    await logSets(bench, DateTime(2026, 10, 8), [(5, 80), (15, 50)]);
+    await api.addLog(bench.id, DateTime(2026, 10, 9)); // empty: no training
+    await logSets(bench, DateTime(2026, 10, 15), [(5, 80)]); // equal: the record stays on Oct 8
+    final h = await api.exerciseHistory(bench.id);
+    expect(h.sessions.map((s) => (s.day.day, s.topWeight, s.volume)), [
+      (1, 70.0, 1160.0),
+      (8, 80.0, 1150.0),
+      (15, 80.0, 400.0),
+    ]);
+    expect((h.heaviest!.value, h.heaviest!.reps, h.heaviest!.day.day), (80.0, 5, 8));
+    expect(h.oneRepMax!.value, 93.3); // 80 × (1 + 5/30); 15 reps are too many to count
+    expect((h.mostReps!.value, h.mostReps!.day.day), (15.0, 8));
+    expect((h.bestVolume!.value, h.bestVolume!.day.day), (1160.0, 1));
+    expect(h.longest, isNull);
+
+    final run = await ex('Run', cardio: true);
+    final r = await api.addLog(run.id, DateTime(2026, 10, 2));
+    await api.setCardio(r.id, 30, 5.5);
+    final rh = await api.exerciseHistory(run.id);
+    expect((rh.sessions.length, rh.longest!.value, rh.farthest!.value, rh.heaviest), (1, 30.0, 5.5, null));
+  });
+
+  test('starter exercises of 2.0 get their muscle group once, user values stay', () async {
+    api.seedExercises(german: true);
+    final db = prepare(sqlite3.openInMemory());
+    final old = Api(db, clock: () => now)..seedExercises(german: true);
+    // as after 2.0: starters without muscle group, one set by the user
+    db.execute('UPDATE exercises SET muscle_group = NULL');
+    db.execute("UPDATE exercises SET muscle_group = 'Lats' WHERE name = 'Klimmzüge'");
+    db.execute("DELETE FROM settings WHERE key = 'muscles'");
+    old.seedExercises(german: true);
+    Future<String?> muscle(Api a, String name) async =>
+        (await a.exercises()).firstWhere((e) => e.name == name).muscleGroup;
+    expect(
+      (await muscle(old, 'Latzug'), await muscle(old, 'Klimmzüge'), await muscle(old, 'Laufen')),
+      ('Rücken', 'Lats', null),
+    );
+    expect(await muscle(api, 'Latzug'), 'Rücken'); // new database: right away
+  });
+
+  test('a database of 2.0 gets the tables for "machine taken"', () {
+    // the two 2.0 tables the change touches
+    final db = sqlite3.openInMemory()
+      ..execute('CREATE TABLE exercises (id INTEGER PRIMARY KEY, name TEXT NOT NULL)')
+      ..execute(
+        'CREATE TABLE workout_entries (id INTEGER PRIMARY KEY, workout_id INTEGER NOT NULL, '
+        'log_id INTEGER NOT NULL, position INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0)',
+      )
+      ..execute('INSERT INTO workout_entries (workout_id, log_id, position) VALUES (1, 1, 1)')
+      ..userVersion = 1;
+    prepare(db);
+    expect(db.userVersion, 2);
+    expect(db.select('SELECT swapped_from FROM workout_entries').single['swapped_from'], isNull);
+    expect(db.select('SELECT COUNT(*) n FROM swaps').single['n'], 0);
+  });
 }

@@ -4,6 +4,8 @@ IronBandit ist ein kostenloses und werbefreies Trainingstagebuch fürs Krafttrai
 <ul>
 <li>Trainingspläne wie „Push Day“ – nur Übungen und Reihenfolge; Plan starten und Übung für Übung abarbeiten, mit Trainingsdauer</li>
 <li>Gewicht und Wiederholungen Satz für Satz live eintragen, vorbefüllt aus dem letzten Satz und dem letzten Training</li>
+<li>„Gerät besetzt?“ im Training: Übung später machen oder nur für heute auf eine passende Alternative ausweichen – der Plan bleibt, wie er ist, und die App merkt sich, worauf du ausweichst</li>
+<li>Verlauf pro Übung: Rekorde (schwerster Satz, geschätztes 1RM, meiste Wiederholungen, bestes Volumen) und Diagramm für Höchstgewicht und Volumen</li>
 <li>Pausentimer mit Benachrichtigung und Vibration am Pausenende, auch im Hintergrund</li>
 <li>Wochenübersicht mit Wochenziel, Volumen im Vergleich zur Vorwoche und Hinweis bei Stagnation</li>
 <li>Dauerhafte Notizen pro Übung, 22 Standardübungen und beliebig viele eigene</li>

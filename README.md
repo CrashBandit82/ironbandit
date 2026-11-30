@@ -23,6 +23,8 @@
 - **No account, no server** – everything is stored on the device (SQLite), the app has no internet permission
 - **Workout plans** like "Push Day" – only exercises and their order; start a plan and work through it exercise by exercise
 - **Set by set** – log weight and reps live in the gym, prefilled from your last set and your last workout
+- **Machine taken?** – mid-workout, push the exercise to the end or switch to a fitting alternative for today only (same muscle group, other equipment); the plan stays as it is, and the app remembers what you switch to and suggests it first next time
+- **History per exercise** – records (heaviest set, estimated 1RM, most reps, best volume) and a chart of top weight and volume
 - **Rest timer** with a notification and vibration when the rest is over, also with the app in the background (a paired watch vibrates too)
 - **Week at a glance** – workouts against your weekly goal, volume compared to last week, and a hint when an exercise stalls
 - **Notes per exercise** that stay with the exercise for every workout

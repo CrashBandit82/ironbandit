@@ -102,13 +102,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get entries => 'Übungen';
 
   @override
-  String get noEntries => 'Noch nichts eingetragen. Starte einen Plan oder füge eine Übung hinzu.';
+  String get noEntries =>
+      'Noch nichts eingetragen. Starte einen Plan oder füge eine Übung hinzu.';
 
   @override
   String get noEntriesDay => 'An diesem Tag ist nichts eingetragen.';
 
   @override
-  String get noOtherEntries => 'Keine weiteren Übungen außerhalb des Trainings.';
+  String get noOtherEntries =>
+      'Keine weiteren Übungen außerhalb des Trainings.';
 
   @override
   String get noValuesYet => 'Noch keine Werte';
@@ -126,13 +128,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String exercisesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Übungen', one: '1 Übung');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Übungen',
+      one: '1 Übung',
+    );
     return '$_temp0';
   }
 
   @override
   String setsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Sätze', one: '1 Satz');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sätze',
+      one: '1 Satz',
+    );
     return '$_temp0';
   }
 
@@ -171,7 +183,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get finishWorkout => 'Training abschließen';
 
   @override
-  String get finishOpenConfirm => 'Noch nicht alle Übungen sind abgehakt. Training trotzdem abschließen?';
+  String get finishOpenConfirm =>
+      'Noch nicht alle Übungen sind abgehakt. Training trotzdem abschließen?';
 
   @override
   String workoutFinished(String duration) {
@@ -234,18 +247,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String stagnationWeight(String name, int weeks, String value) {
-    String _temp0 = intl.Intl.pluralLogic(weeks, locale: localeName, other: '$weeks Wochen', one: '1 Woche');
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks Wochen',
+      one: '1 Woche',
+    );
     return '$name: seit $_temp0 bei $value kg';
   }
 
   @override
   String stagnationVolume(String name, int weeks) {
-    String _temp0 = intl.Intl.pluralLogic(weeks, locale: localeName, other: '$weeks Wochen', one: '1 Woche');
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks Wochen',
+      one: '1 Woche',
+    );
     return '$name: Volumen seit $_temp0 stabil';
   }
 
   @override
-  String get stagnationHint => 'Vielleicht Zeit für kleine Änderungen: Gewicht, Wiederholungen oder eine Deload-Woche.';
+  String get stagnationHint =>
+      'Vielleicht Zeit für kleine Änderungen: Gewicht, Wiederholungen oder eine Deload-Woche.';
 
   @override
   String get lastTraining => 'Letztes Training';
@@ -340,7 +364,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get restNotify => 'Benachrichtigung am Pausenende';
 
   @override
-  String get restNotifySub => 'Mit Vibration, auch wenn die App im Hintergrund ist. Eine gekoppelte Uhr vibriert mit.';
+  String get restNotifySub =>
+      'Mit Vibration, auch wenn die App im Hintergrund ist. Eine gekoppelte Uhr vibriert mit.';
 
   @override
   String get restNotifyTitle => 'Pause vorbei';
@@ -481,7 +506,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importPlansTitle => 'Pläne importieren';
 
   @override
-  String get planExists => 'Ein Plan mit diesem Namen existiert schon – er wird zusätzlich angelegt.';
+  String get planExists =>
+      'Ein Plan mit diesem Namen existiert schon – er wird zusätzlich angelegt.';
 
   @override
   String importNewExercises(int count) {
@@ -544,7 +570,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get csvBinary => 'Das ist keine CSV-Datei';
 
   @override
-  String get csvNotUtf8 => 'Die Datei ist nicht UTF-8-kodiert – bitte als UTF-8-CSV speichern';
+  String get csvNotUtf8 =>
+      'Die Datei ist nicht UTF-8-kodiert – bitte als UTF-8-CSV speichern';
 
   @override
   String get csvUnreadable => 'Die Datei konnte nicht als CSV gelesen werden';
@@ -641,7 +668,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get localDataInfo => 'Alle Daten bleiben auf diesem Gerät. Kein Konto, keine Verbindung ins Internet.';
+  String get localDataInfo =>
+      'Alle Daten bleiben auf diesem Gerät. Kein Konto, keine Verbindung ins Internet.';
 
   @override
   String get profileTitle => 'Mein Profil';
@@ -689,7 +717,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupTitle => 'Sicherung speichern';
 
   @override
-  String get backupSub => 'Alle Daten als JSON-Datei, z. B. für ein neues Handy';
+  String get backupSub =>
+      'Alle Daten als JSON-Datei, z. B. für ein neues Handy';
 
   @override
   String get backupFilePrefix => 'ironbandit_sicherung';
@@ -723,13 +752,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupInvalid => 'Das ist keine gültige IronBandit-Sicherung';
 
   @override
-  String get backupTooNew => 'Die Sicherung stammt aus einer neueren App-Version – bitte erst die App aktualisieren';
+  String get backupTooNew =>
+      'Die Sicherung stammt aus einer neueren App-Version – bitte erst die App aktualisieren';
 
   @override
   String get historyImportTitle => 'Trainings aus CSV übernehmen';
 
   @override
-  String get historyImportSub => 'Export der IronBandit-Web-App oder dieser App; vorhandene Einträge bleiben';
+  String get historyImportSub =>
+      'Export der IronBandit-Web-App oder dieser App; vorhandene Einträge bleiben';
 
   @override
   String historyImported(int logs, int sets, int weights) {
@@ -755,7 +786,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deleteAllData => 'Alle Daten löschen';
 
   @override
-  String get deleteAllDataSub => 'Trainings, Pläne, Übungen und Gewicht auf diesem Gerät';
+  String get deleteAllDataSub =>
+      'Trainings, Pläne, Übungen und Gewicht auf diesem Gerät';
 
   @override
   String get deleteWarning =>
@@ -777,4 +809,103 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get license => 'Freie Software unter der GNU AGPL-3.0';
+
+  @override
+  String get historyTitle => 'Verlauf';
+
+  @override
+  String get historyEmpty => 'Für diese Übung ist noch nichts eingetragen.';
+
+  @override
+  String get historyRecords => 'Rekorde';
+
+  @override
+  String get historyChart => 'Entwicklung';
+
+  @override
+  String get historySessions => 'Alle Trainings';
+
+  @override
+  String get recHeaviest => 'Höchstes Gewicht';
+
+  @override
+  String get recOneRepMax => 'Geschätztes 1RM';
+
+  @override
+  String get recMostReps => 'Meiste Wdh. in einem Satz';
+
+  @override
+  String get recVolume => 'Bestes Volumen';
+
+  @override
+  String get recLongest => 'Längste Dauer';
+
+  @override
+  String get recFarthest => 'Weiteste Distanz';
+
+  @override
+  String oneRepMaxHint(int reps) {
+    return '1RM = Maximalgewicht für eine Wiederholung, geschätzt nach Epley aus Sätzen mit bis zu $reps Wdh.';
+  }
+
+  @override
+  String get chartTopWeight => 'Höchstgewicht';
+
+  @override
+  String get chartReps => 'Wiederholungen';
+
+  @override
+  String get chartDistance => 'Distanz';
+
+  @override
+  String get chartDuration => 'Dauer';
+
+  @override
+  String get machineTaken => 'Gerät besetzt?';
+
+  @override
+  String get machineTakenTitle => 'Gerät besetzt';
+
+  @override
+  String get machineTakenSub =>
+      'Weiche für heute aus – dein Plan bleibt, wie er ist.';
+
+  @override
+  String get doLater => 'Später machen';
+
+  @override
+  String get doLaterSub =>
+      'Die Übung kommt ans Ende, du machst mit der nächsten weiter.';
+
+  @override
+  String get instead => 'Stattdessen';
+
+  @override
+  String get noAlternatives => 'Keine passende Übung gefunden.';
+
+  @override
+  String get pickOtherExercise => 'Andere Übung wählen';
+
+  @override
+  String get swapNeedsEmpty =>
+      'Hier sind schon Werte eingetragen – tauschen lässt sich nur eine leere Übung.';
+
+  @override
+  String get asPlanned => 'laut Plan';
+
+  @override
+  String pickedBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'schon $count× gewählt',
+      one: 'schon 1× gewählt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String swappedFrom(String name) {
+    return 'statt $name';
+  }
 }

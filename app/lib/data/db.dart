@@ -3,7 +3,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 /// Schema of the local database. Bump [schemaVersion] and add a step to
 /// [_migrate] for every change.
-const schemaVersion = 1;
+const schemaVersion = 2;
 
 const _schemaV1 = [
   '''CREATE TABLE settings (
@@ -76,6 +76,20 @@ const _schemaV1 = [
   )''',
 ];
 
+/// "Machine taken": a workout entry switched to another exercise for this
+/// workout only, and which exercises the user switches to.
+const _schemaV2 = [
+  // the planned exercise of an entry the user switched to another one
+  'ALTER TABLE workout_entries ADD COLUMN swapped_from INTEGER REFERENCES exercises (id) ON DELETE SET NULL',
+  // n = how often the user did [to_id] instead of the planned [from_id]
+  '''CREATE TABLE swaps (
+    from_id INTEGER NOT NULL REFERENCES exercises (id) ON DELETE CASCADE,
+    to_id INTEGER NOT NULL REFERENCES exercises (id) ON DELETE CASCADE,
+    n INTEGER NOT NULL,
+    PRIMARY KEY (from_id, to_id)
+  )''',
+];
+
 /// Opens (and creates or migrates) the app database in the app's private
 /// directory.
 Future<Database> openAppDatabase() async {
@@ -96,6 +110,7 @@ void _migrate(Database db) {
   db.execute('BEGIN');
   try {
     if (from < 1) _schemaV1.forEach(db.execute);
+    if (from < 2) _schemaV2.forEach(db.execute);
     db.userVersion = schemaVersion;
     db.execute('COMMIT');
   } on Object {

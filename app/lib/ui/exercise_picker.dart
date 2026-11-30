@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/api.dart';
 import '../data/models.dart';
+import 'exercise_history.dart';
 import 'theme.dart';
 import 'widgets.dart';
+
+enum _Action { history, edit, delete }
 
 /// Picks an exercise (most used first, search folds umlauts). Exercises can be
 /// created, edited and deleted here. Pops with the chosen [Exercise].
@@ -145,12 +148,17 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                           title: Text(e.name),
                           subtitle: _subtitle(context, e),
                           onTap: () => Navigator.pop(context, e),
-                          trailing: PopupMenuButton<bool>(
+                          trailing: PopupMenuButton<_Action>(
                             tooltip: t.more,
-                            onSelected: (edit) => edit ? _edit(e) : _delete(e),
+                            onSelected: (a) => switch (a) {
+                              _Action.history => openExerciseHistory(context, e),
+                              _Action.edit => _edit(e),
+                              _Action.delete => _delete(e),
+                            },
                             itemBuilder: (_) => [
-                              PopupMenuItem(value: true, child: Text(t.edit)),
-                              PopupMenuItem(value: false, child: Text(t.delete)),
+                              PopupMenuItem(value: _Action.history, child: Text(t.historyTitle)),
+                              PopupMenuItem(value: _Action.edit, child: Text(t.edit)),
+                              PopupMenuItem(value: _Action.delete, child: Text(t.delete)),
                             ],
                           ),
                         ),

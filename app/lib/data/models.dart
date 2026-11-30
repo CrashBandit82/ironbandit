@@ -101,10 +101,86 @@ class Plan {
 }
 
 class WorkoutEntry {
-  const WorkoutEntry({required this.log, required this.done});
+  const WorkoutEntry({required this.log, required this.done, this.swappedFrom});
 
   final LogEntry log;
   final bool done;
+
+  /// Name of the planned exercise when the user switched to another one
+  /// because the machine was taken.
+  final String? swappedFrom;
+}
+
+/// An exercise to do instead of a planned one whose machine is taken.
+class Alternative {
+  const Alternative(this.exercise, {this.planned = false, this.swaps = 0});
+
+  final Exercise exercise;
+
+  /// The planned exercise itself (back after a switch).
+  final bool planned;
+
+  /// How often the user did this one instead of the planned one.
+  final int swaps;
+}
+
+/// One training of an exercise with values.
+class HistorySession {
+  const HistorySession({required this.day, this.sets = const [], this.durationMin, this.distanceKm});
+
+  final DateTime day;
+  final List<WorkoutSet> sets;
+  final double? durationMin;
+  final double? distanceKm;
+
+  double? get topWeight {
+    final w = sets.map((s) => s.weightKg).whereType<double>();
+    return w.isEmpty ? null : w.reduce((a, b) => a > b ? a : b);
+  }
+
+  double get volume => sets.fold(0, (v, s) => v + s.reps * (s.weightKg ?? 0));
+
+  int get reps => sets.fold(0, (n, s) => n + s.reps);
+}
+
+/// A best value and the day it was first reached; [reps] for a weight.
+class Best {
+  const Best(this.value, this.day, [this.reps]);
+
+  final double value;
+  final DateTime day;
+  final int? reps;
+}
+
+/// Everything logged for one exercise, oldest first, and its records.
+class ExerciseHistory {
+  const ExerciseHistory({
+    required this.sessions,
+    this.heaviest,
+    this.oneRepMax,
+    this.mostReps,
+    this.bestVolume,
+    this.longest,
+    this.farthest,
+  });
+
+  final List<HistorySession> sessions;
+  final Best? heaviest;
+
+  /// Estimated (Epley) from sets of up to [ExerciseHistory.oneRepMaxReps] reps.
+  final Best? oneRepMax;
+
+  /// In one set.
+  final Best? mostReps;
+
+  /// Of one session.
+  final Best? bestVolume;
+
+  /// Cardio: minutes and kilometres of one session.
+  final Best? longest;
+  final Best? farthest;
+
+  static const oneRepMaxReps = 12;
 }
 
 /// A workout started from one or more plans.

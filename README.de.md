@@ -23,6 +23,8 @@
 - **Kein Konto, kein Server** – alles liegt auf dem Gerät (SQLite), die App hat keine Internet-Berechtigung
 - **Trainingspläne** wie „Push Day“ – nur Übungen und Reihenfolge; Plan starten und Übung für Übung abarbeiten
 - **Satz für Satz** – Gewicht und Wiederholungen live im Studio eintragen, vorbefüllt aus dem letzten Satz und dem letzten Training
+- **Gerät besetzt?** – mitten im Training die Übung ans Ende schieben oder nur für heute auf eine passende Alternative ausweichen (gleiche Muskelgruppe, anderes Gerät); der Plan bleibt, wie er ist, und die App merkt sich, worauf du ausweichst, und schlägt es beim nächsten Mal zuerst vor
+- **Verlauf pro Übung** – Rekorde (schwerster Satz, geschätztes 1RM, meiste Wiederholungen, bestes Volumen) und Diagramm für Höchstgewicht und Volumen
 - **Pausentimer** mit Benachrichtigung und Vibration am Pausenende, auch wenn die App im Hintergrund ist (eine gekoppelte Uhr vibriert mit)
 - **Woche im Blick** – Trainings gegen dein Wochenziel, Volumen im Vergleich zur Vorwoche und ein Hinweis, wenn eine Übung stagniert
 - **Notizen pro Übung**, die bei jedem Training wieder erscheinen

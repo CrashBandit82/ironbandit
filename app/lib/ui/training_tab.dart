@@ -452,7 +452,10 @@ class _TrainingTabState extends State<TrainingTab> {
                       decoration: e.done ? TextDecoration.lineThrough : null,
                     ),
                   ),
-                  Text(summary, style: context.tt.bodySmall),
+                  Text(
+                    e.swappedFrom == null ? summary : '$summary · ${t.swappedFrom(e.swappedFrom!)}',
+                    style: context.tt.bodySmall,
+                  ),
                 ],
               ),
             ),

@@ -484,5 +484,54 @@
   },
   "deleteFinal": "Endgültig löschen",
   "allDataDeleted": "Alle Daten gelöscht",
-  "license": "Freie Software unter der GNU AGPL-3.0"
+  "license": "Freie Software unter der GNU AGPL-3.0",
+  "historyTitle": "Verlauf",
+  "historyEmpty": "Für diese Übung ist noch nichts eingetragen.",
+  "historyRecords": "Rekorde",
+  "historyChart": "Entwicklung",
+  "historySessions": "Alle Trainings",
+  "recHeaviest": "Höchstes Gewicht",
+  "recOneRepMax": "Geschätztes 1RM",
+  "recMostReps": "Meiste Wdh. in einem Satz",
+  "recVolume": "Bestes Volumen",
+  "recLongest": "Längste Dauer",
+  "recFarthest": "Weiteste Distanz",
+  "oneRepMaxHint": "1RM = Maximalgewicht für eine Wiederholung, geschätzt nach Epley aus Sätzen mit bis zu {reps} Wdh.",
+  "@oneRepMaxHint": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "chartTopWeight": "Höchstgewicht",
+  "chartReps": "Wiederholungen",
+  "chartDistance": "Distanz",
+  "chartDuration": "Dauer",
+  "machineTaken": "Gerät besetzt?",
+  "machineTakenTitle": "Gerät besetzt",
+  "machineTakenSub": "Weiche für heute aus – dein Plan bleibt, wie er ist.",
+  "doLater": "Später machen",
+  "doLaterSub": "Die Übung kommt ans Ende, du machst mit der nächsten weiter.",
+  "instead": "Stattdessen",
+  "noAlternatives": "Keine passende Übung gefunden.",
+  "pickOtherExercise": "Andere Übung wählen",
+  "swapNeedsEmpty": "Hier sind schon Werte eingetragen – tauschen lässt sich nur eine leere Übung.",
+  "asPlanned": "laut Plan",
+  "pickedBefore": "{count, plural, =1{schon 1× gewählt} other{schon {count}× gewählt}}",
+  "@pickedBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "swappedFrom": "statt {name}",
+  "@swappedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
